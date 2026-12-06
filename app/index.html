@@ -16,7 +16,26 @@
     <main data-testid="board">
       <div data-testid="loader" class="loader" role="status">Loading incidents…</div>
       <p data-testid="empty" class="empty" hidden>No incidents tonight.</p>
-      <ul data-testid="incident-list" class="list"></ul>
+      <div class="layout">
+        <ul data-testid="incident-list" class="list" aria-label="Incidents, newest first. Pick one to open it."></ul>
+        <aside data-testid="incident-panel" class="panel" hidden aria-live="polite">
+          <div class="panel-head">
+            <h2 class="panel-id"></h2>
+            <button type="button" class="panel-close" aria-label="Close panel">×</button>
+          </div>
+          <p class="panel-sev"></p>
+          <dl class="panel-facts">
+            <dt>Service</dt><dd class="panel-service"></dd>
+            <dt>Region</dt><dd class="panel-region"></dd>
+            <dt>Summary</dt><dd class="panel-summary"></dd>
+            <dt>Opened</dt><dd class="panel-opened"></dd>
+          </dl>
+          <div class="panel-actions">
+            <button type="button" data-testid="panel-ack" class="panel-ack">Ack</button>
+            <span class="panel-acked" hidden>✓ acked</span>
+          </div>
+        </aside>
+      </div>
     </main>
     <footer>sched-prod incident board · build <code data-testid="build-sha">__BUILD_SHA__</code></footer>
   </body>
