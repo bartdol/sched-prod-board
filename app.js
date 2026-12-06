@@ -11,7 +11,7 @@ const panel = document.querySelector('[data-testid="incident-panel"]');
 const panelAck = panel.querySelector('[data-testid="panel-ack"]');
 const panelAcked = panel.querySelector('.panel-acked');
 
-const incidents = new Map(); // incident id -> incident
+const byId = new Map(); // incident id -> incident
 let openId = null; // the incident the panel names; refreshes never change it
 
 const rows = new Map(); // incident id -> <li>
@@ -45,7 +45,7 @@ function markAcked(li, ackedAt) {
 // Product's decision (step 2): Ack leaves the row. A row opens its incident panel; Ack lives there and acks
 // the incident the panel names, so a row moving under the pointer can no longer ack the wrong incident.
 function openPanel(id) {
-  const i = incidents.get(id);
+  const i = byId.get(id);
   if (!i) return;
   openId = id;
   panel.dataset.id = id;
@@ -131,7 +131,7 @@ function render(incidents) {
   let prev = null;
   for (const i of sorted) {
     seen.add(i.id);
-    incidents.set(i.id, i);
+    byId.set(i.id, i);
     let li = rows.get(i.id);
     if (!li) {
       li = buildRow(i);
@@ -145,7 +145,7 @@ function render(incidents) {
     if (!seen.has(id)) {
       li.remove();
       rows.delete(id);
-      incidents.delete(id);
+      byId.delete(id);
     }
   }
   empty.hidden = sorted.length > 0;
