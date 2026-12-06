@@ -3,7 +3,7 @@ header, main, footer { padding: 12px 24px; }
 h1 { margin: 0; font-size: 22px; }
 .sub { margin: 2px 0 0; color: #666; }
 .list { list-style: none; margin: 0; padding: 0; max-width: 960px; }
-.row { display: grid; grid-template-columns: 90px 50px 1fr 200px auto; gap: 12px; align-items: center; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #e5e5e5; background: #fff; }
+.row { display: grid; grid-template-columns: 90px 50px 1fr 110px 70px; cursor: pointer; gap: 12px; align-items: center; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #e5e5e5; background: #fff; }
 .row .id { font-family: ui-monospace, monospace; }
 .row.sev1 .sev { color: #b00020; font-weight: 600; }
 .row.sev2 .sev { color: #a15c00; }
@@ -19,3 +19,22 @@ footer { color: #777; font-size: 13px; }
 .row .acked { color: #1a7f37; font-weight: 600; }
 .row.is-acked { background: #f3faf5; }
 footer code { font-family: ui-monospace, monospace; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; max-width: 1240px; }
+.layout .list { max-width: none; }
+.row:hover { background: #f4f6fb; }
+.row:focus-visible { outline: 2px solid #3060d0; outline-offset: -2px; }
+.row.is-open { background: #e9effc; box-shadow: inset 3px 0 0 #3060d0; }
+.row.is-acked.is-open { background: #e3f4e8; }
+.panel { position: sticky; top: 12px; padding: 14px 16px; border: 1px solid #d5d9e0; border-radius: 8px; background: #fff; }
+.panel[hidden] { display: none; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.panel-id { margin: 0; font: 600 18px ui-monospace, monospace; }
+.panel-close { font-size: 20px; line-height: 1; border: 0; background: none; cursor: pointer; color: #555; }
+.panel-sev { margin: 4px 0 8px; font-weight: 600; }
+.panel-sev.sev1 { color: #b00020; } .panel-sev.sev2 { color: #a15c00; }
+.panel-facts { display: grid; grid-template-columns: 80px 1fr; gap: 4px 8px; margin: 0 0 12px; }
+.panel-facts dt { color: #666; } .panel-facts dd { margin: 0; }
+.panel-ack { font: inherit; font-weight: 600; padding: 6px 16px; border: 1px solid #3060d0; border-radius: 6px; background: #3060d0; color: #fff; cursor: pointer; }
+.panel-ack:disabled { opacity: .6; cursor: default; }
+.panel-acked { color: #1a7f37; font-weight: 600; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .panel { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; box-shadow: 0 4px 16px rgba(0,0,0,.2); } .row { grid-template-columns: 80px 44px 1fr; } .row time, .row .act { display: none; } }

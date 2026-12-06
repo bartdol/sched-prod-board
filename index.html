@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="build" content="927e12907c777044a7f5d93c6a709713afbcc760" />
+    <meta name="build" content="0d406f74166ee32cba4e38d133ba408b2f8223a2" />
     <title>sched-prod · incidents</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -16,8 +16,27 @@
     <main data-testid="board">
       <div data-testid="loader" class="loader" role="status">Loading incidents…</div>
       <p data-testid="empty" class="empty" hidden>No incidents tonight.</p>
-      <ul data-testid="incident-list" class="list"></ul>
+      <div class="layout">
+        <ul data-testid="incident-list" class="list" aria-label="Incidents, newest first. Pick one to open it."></ul>
+        <aside data-testid="incident-panel" class="panel" hidden aria-live="polite">
+          <div class="panel-head">
+            <h2 class="panel-id"></h2>
+            <button type="button" class="panel-close" aria-label="Close panel">×</button>
+          </div>
+          <p class="panel-sev"></p>
+          <dl class="panel-facts">
+            <dt>Service</dt><dd class="panel-service"></dd>
+            <dt>Region</dt><dd class="panel-region"></dd>
+            <dt>Summary</dt><dd class="panel-summary"></dd>
+            <dt>Opened</dt><dd class="panel-opened"></dd>
+          </dl>
+          <div class="panel-actions">
+            <button type="button" data-testid="panel-ack" class="panel-ack">Ack</button>
+            <span class="panel-acked" hidden>✓ acked</span>
+          </div>
+        </aside>
+      </div>
     </main>
-    <footer>sched-prod incident board · build <code data-testid="build-sha">927e12907c777044a7f5d93c6a709713afbcc760</code></footer>
+    <footer>sched-prod incident board · build <code data-testid="build-sha">0d406f74166ee32cba4e38d133ba408b2f8223a2</code></footer>
   </body>
 </html>

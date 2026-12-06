@@ -7,6 +7,12 @@ const list = document.querySelector('[data-testid="incident-list"]');
 const loader = document.querySelector('[data-testid="loader"]');
 const empty = document.querySelector('[data-testid="empty"]');
 const status = document.querySelector('.status');
+const panel = document.querySelector('[data-testid="incident-panel"]');
+const panelAck = panel.querySelector('[data-testid="panel-ack"]');
+const panelAcked = panel.querySelector('.panel-acked');
+
+const incidents = new Map(); // incident id -> incident
+let openId = null; // the incident the panel names; refreshes never change it
 
 const rows = new Map(); // incident id -> <li>
 const acked = new Map(); // incident id -> ackedAt
@@ -36,6 +42,36 @@ function markAcked(li, ackedAt) {
   li.classList.add('is-acked');
 }
 
+// Product's decision (step 2): Ack leaves the row. A row opens its incident panel; Ack lives there and acks
+// the incident the panel names, so a row moving under the pointer can no longer ack the wrong incident.
+function openPanel(id) {
+  const i = incidents.get(id);
+  if (!i) return;
+  openId = id;
+  panel.dataset.id = id;
+  panel.querySelector('.panel-id').textContent = id;
+  panel.querySelector('.panel-sev').textContent = i.severity;
+  panel.querySelector('.panel-sev').className = `panel-sev ${i.severity}`;
+  panel.querySelector('.panel-service').textContent = i.service;
+  panel.querySelector('.panel-region').textContent = i.region;
+  panel.querySelector('.panel-summary').textContent = i.summary;
+  const opened = panel.querySelector('.panel-opened');
+  opened.innerHTML = `<time datetime="${esc(i.openedAt)}" title="${esc(i.openedAt)}">${esc(localTime(i.openedAt))}</time>`;
+  const done = acked.has(id);
+  panelAck.hidden = done;
+  panelAck.disabled = false;
+  panelAck.textContent = `Ack ${id}`;
+  panelAcked.hidden = !done;
+  panel.hidden = false;
+  for (const [rid, li] of rows) li.classList.toggle('is-open', rid === id);
+}
+
+function closePanel() {
+  openId = null;
+  panel.hidden = true;
+  for (const li of rows.values()) li.classList.remove('is-open');
+}
+
 function buildRow(i) {
   const li = document.createElement('li');
   li.setAttribute('data-testid', 'incident-row');
@@ -46,28 +82,45 @@ function buildRow(i) {
     <span class="sev">${esc(i.severity)}</span>
     <span class="what">${esc(i.service)} · ${esc(i.region)} · ${esc(i.summary)}</span>
     <time datetime="${esc(i.openedAt)}" title="${esc(i.openedAt)}">${esc(localTime(i.openedAt))}</time>
-    <span class="act"><button type="button" data-testid="ack">Ack</button></span>`;
+    <span class="act"></span>`;
+  li.tabIndex = 0;
+  li.setAttribute('role', 'button');
+  li.setAttribute('aria-label', `Open ${i.id}`);
   if (acked.has(i.id)) markAcked(li, acked.get(i.id));
   return li;
 }
 
-// R2: Ack sends api.ack(id) for the row it sits in and marks that row acked.
-list.addEventListener('click', async (e) => {
-  const btn = e.target.closest('[data-testid="ack"]');
-  if (!btn) return;
-  const li = btn.closest('[data-testid="incident-row"]');
-  const id = li.dataset.id;
-  btn.disabled = true;
-  btn.textContent = 'Acking…';
+// A row opens its panel (by click, Enter or Space).
+list.addEventListener('click', (e) => {
+  const li = e.target.closest('[data-testid="incident-row"]');
+  if (li) openPanel(li.dataset.id);
+});
+list.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const li = e.target.closest('[data-testid="incident-row"]');
+  if (!li) return;
+  e.preventDefault();
+  openPanel(li.dataset.id);
+});
+panel.querySelector('.panel-close').addEventListener('click', closePanel);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+
+// R2 (changed): the panel's Ack sends api.ack(id) for the incident the panel names, and marks that row acked.
+panelAck.addEventListener('click', async () => {
+  const id = openId;
+  if (!id || acked.has(id)) return;
+  panelAck.disabled = true;
+  panelAck.textContent = `Acking ${id}…`;
   try {
     const reply = await ack(id);
     acked.set(reply.id, reply.ackedAt);
-    markAcked(rows.get(reply.id) || li, reply.ackedAt);
+    const li = rows.get(reply.id);
+    if (li) markAcked(li, reply.ackedAt);
+    if (openId === reply.id) openPanel(reply.id);
   } catch (err) {
     console.error(err);
-    btn.disabled = false;
-    btn.textContent = 'Ack';
     status.textContent = '· ack failed, try again';
+    if (openId === id) openPanel(id);
   }
 });
 
@@ -78,6 +131,7 @@ function render(incidents) {
   let prev = null;
   for (const i of sorted) {
     seen.add(i.id);
+    incidents.set(i.id, i);
     let li = rows.get(i.id);
     if (!li) {
       li = buildRow(i);
@@ -91,6 +145,7 @@ function render(incidents) {
     if (!seen.has(id)) {
       li.remove();
       rows.delete(id);
+      incidents.delete(id);
     }
   }
   empty.hidden = sorted.length > 0;
